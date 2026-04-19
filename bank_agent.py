@@ -8,7 +8,7 @@ Usage:
     python bank_agent.py statement.xlsx -o MyBankSummary.xlsx
 
 Environment:
-    ANTHROPIC_API_KEY  — required
+    ANTHROPIC_API_KEY  — required (or set in .env)
 """
 
 import os
@@ -21,20 +21,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from app.parser import parse_pdf, parse_excel
-from app.normalizer import normalize_transactions
-from app.categorizer import categorize_transactions
-from app.output import generate_summary_excel
+from app.agent import BankStatementAgent
 
 ALLOWED = {".pdf", ".xlsx", ".xls", ".xlsm"}
+OUTPUT_DIR = Path(__file__).parent / "temp_outputs"
+OUTPUT_DIR.mkdir(exist_ok=True)
 
 
 def main():
     ap = argparse.ArgumentParser(
-        description="F VOHRA & CO. — Bank Statement Processor (CLI)"
+        description="F VOHRA & CO. — Bank Statement Agent (CLI)"
     )
     ap.add_argument("input", help="Path to bank statement (PDF or Excel)")
-    ap.add_argument("-o", "--output", help="Output Excel path (default: <input>_summary.xlsx)")
+    ap.add_argument("-o", "--output", help="Output Excel path (default: temp_outputs/)")
     args = ap.parse_args()
 
     input_path = Path(args.input)
@@ -45,45 +44,47 @@ def main():
     if ext not in ALLOWED:
         sys.exit(f"Unsupported file type: {ext}  (expected .pdf, .xlsx, or .xls)")
 
-    output_path = args.output or str(input_path.with_name(input_path.stem + "_summary.xlsx"))
-
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
-        sys.exit("Error: ANTHROPIC_API_KEY environment variable is not set.")
+        sys.exit("Error: ANTHROPIC_API_KEY is not set. Add it to your .env file.")
 
-    client = anthropic.Anthropic(api_key=api_key)
-
-    print(f"\nF VOHRA & CO. — Bank Statement Processor")
+    print(f"\nF VOHRA & CO. — Bank Statement Agent")
     print("─" * 44)
-    print(f"Reading: {input_path.name}")
+    print(f"File   : {input_path.name}")
+    print(f"Model  : {os.getenv('CLAUDE_MODEL', 'claude-sonnet-4-6')}")
+    print("─" * 44)
 
-    df = parse_pdf(str(input_path)) if ext == ".pdf" else parse_excel(str(input_path))
-    print(f"Parsed {len(df)} raw rows.")
+    # Override output dir if custom path given
+    out_dir = Path(args.output).parent if args.output else OUTPUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    transactions = normalize_transactions(df)
-    n_cr = sum(1 for t in transactions if t["type"] == "credit")
-    n_dr = sum(1 for t in transactions if t["type"] == "debit")
-    print(f"Extracted {len(transactions)} transactions  ({n_cr} credits, {n_dr} debits).")
+    client    = anthropic.Anthropic(api_key=api_key)
+    agent     = BankStatementAgent(client=client, output_dir=out_dir)
+    file_type = "pdf" if ext == ".pdf" else "excel"
 
-    if not transactions:
-        sys.exit("No transactions found. Check that the file contains a valid transaction table.")
+    print("Starting agent...\n")
+    result = agent.process(file_path=str(input_path), file_type=file_type)
 
-    def progress(current, total):
-        if current < total:
-            print(f"  Categorising transactions {current + 1}–{min(current + 100, total)} of {total}…")
+    if result.get("status") != "ok":
+        sys.exit(f"\nFailed: {result.get('detail', 'Unknown error')}")
 
-    print("Categorising with Claude AI…")
-    transactions = categorize_transactions(transactions, client, progress_callback=progress)
-
-    print(f"Writing summary to: {output_path}")
-    credit_total, debit_total = generate_summary_excel(transactions, output_path)
-
+    s = result["stats"]
     print("\n" + "─" * 44)
-    print(f"  Total Credits : ₹{credit_total:>14,.2f}")
-    print(f"  Total Debits  : ₹{debit_total:>14,.2f}")
-    print(f"  Net Balance   : ₹{credit_total - debit_total:>14,.2f}")
+    print(f"  Total Credits : ₹{s['credit_total']:>14,.2f}  ({s['credit_count']} txns)")
+    print(f"  Total Debits  : ₹{s['debit_total']:>14,.2f}  ({s['debit_count']} txns)")
+    print(f"  Net Balance   : ₹{s['net_balance']:>14,.2f}")
     print("─" * 44)
-    print(f"  Saved → {output_path}\n")
+
+    if result.get("summary"):
+        print(f"\nAgent summary:\n{result['summary']}")
+
+    output_path = out_dir / result["filename"]
+    if args.output:
+        import shutil
+        shutil.move(str(output_path), args.output)
+        output_path = Path(args.output)
+
+    print(f"\n  Saved → {output_path}\n")
 
 
 if __name__ == "__main__":

@@ -2,38 +2,33 @@
 FastAPI application — F VOHRA & CO. Bank Statement Processor
 Endpoints:
   GET  /            → upload UI
-  POST /process     → upload file, run pipeline, return {filename, stats}
+  POST /process     → upload file, run agent pipeline, return {filename, stats, summary}
   GET  /download/{filename} → stream the generated Excel
 """
 
+import logging
 import os
-import uuid
 import shutil
 import tempfile
 from pathlib import Path
 
-import logging
 import anthropic
 from dotenv import load_dotenv
-
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-load_dotenv()
-from fastapi import FastAPI, File, UploadFile, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.parser import parse_pdf, parse_excel
-from app.normalizer import normalize_transactions
-from app.categorizer import categorize_transactions
-from app.output import generate_summary_excel
+from app.agent import BankStatementAgent
 
+load_dotenv()
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR   = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = BASE_DIR / "temp_outputs"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -58,7 +53,6 @@ async def index(request: Request):
 
 @app.post("/process")
 async def process_statement(file: UploadFile = File(...)):
-    # Validate extension
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
@@ -66,7 +60,6 @@ async def process_statement(file: UploadFile = File(...)):
             detail=f"Unsupported file type '{ext}'. Please upload a PDF or Excel file.",
         )
 
-    # Validate API key
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise HTTPException(
@@ -80,44 +73,26 @@ async def process_statement(file: UploadFile = File(...)):
         tmp_path = tmp.name
 
     try:
-        # ── Parse ──────────────────────────────────────────────────────────
-        if ext == ".pdf":
-            df = parse_pdf(tmp_path)
-        else:
-            df = parse_excel(tmp_path)
+        file_type = "pdf" if ext == ".pdf" else "excel"
+        client    = anthropic.Anthropic(api_key=api_key)
+        agent     = BankStatementAgent(client=client, output_dir=OUTPUT_DIR)
 
-        # ── Normalize ──────────────────────────────────────────────────────
-        transactions = normalize_transactions(df)
-        if not transactions:
-            raise ValueError("No transactions found. Check that the file contains a valid statement table.")
+        result = agent.process(file_path=tmp_path, file_type=file_type)
 
-        # ── Categorize ─────────────────────────────────────────────────────
-        client = anthropic.Anthropic(api_key=api_key)
-        transactions = categorize_transactions(transactions, client)
-
-        # ── Generate output ────────────────────────────────────────────────
-        output_name = f"{uuid.uuid4().hex}_summary.xlsx"
-        output_path = str(OUTPUT_DIR / output_name)
-        credit_total, debit_total = generate_summary_excel(transactions, output_path)
-
-        n_credits = sum(1 for t in transactions if t["type"] == "credit")
-        n_debits  = sum(1 for t in transactions if t["type"] == "debit")
+        if result.get("status") != "ok":
+            raise HTTPException(status_code=422, detail=result.get("detail", "Processing failed."))
 
         return JSONResponse({
-            "status": "ok",
-            "filename": output_name,
-            "stats": {
-                "total_transactions": len(transactions),
-                "credit_count":   n_credits,
-                "debit_count":    n_debits,
-                "credit_total":   round(credit_total, 2),
-                "debit_total":    round(debit_total, 2),
-                "net_balance":    round(credit_total - debit_total, 2),
-            },
+            "status":   "ok",
+            "filename": result["filename"],
+            "summary":  result.get("summary", ""),
+            "stats":    result["stats"],
         })
 
+    except HTTPException:
+        raise
     except Exception as exc:
-        logger.exception("Processing failed: %s", exc)
+        logger.exception("Agent processing failed: %s", exc)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     finally:
@@ -126,7 +101,6 @@ async def process_statement(file: UploadFile = File(...)):
 
 @app.get("/download/{filename}")
 async def download_summary(filename: str):
-    # Prevent path traversal
     if "/" in filename or "\\" in filename or ".." in filename:
         raise HTTPException(status_code=400, detail="Invalid filename.")
 
