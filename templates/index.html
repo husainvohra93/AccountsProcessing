@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Statement Processor — F VOHRA &amp; CO.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="42" height="42" rx="8" fill="#C9A84C"/>
+            <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle"
+                  font-family="Playfair Display, serif" font-weight="700"
+                  font-size="18" fill="#1B2A4A">F</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="firm-name">F VOHRA &amp; CO.</span>
+          <span class="firm-tagline">Chartered Accountants</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-tool-badge">Bank Statement Processor</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── HERO ──────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">Bank Statement <span class="gold">Analyser</span></h1>
+      <p class="hero-sub">
+        Upload any Indian bank statement (PDF or Excel) and receive a professionally
+        formatted summary with AI-powered transaction categorisation — instantly.
+      </p>
+      <div class="supported-banks">
+        <span class="banks-label">Supported banks:</span>
+        <span class="bank-pill">SBI</span>
+        <span class="bank-pill">HDFC</span>
+        <span class="bank-pill">ICICI</span>
+        <span class="bank-pill">Axis</span>
+        <span class="bank-pill">Kotak</span>
+        <span class="bank-pill">BOB</span>
+        <span class="bank-pill">PNB</span>
+        <span class="bank-pill">+ more</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MAIN CARD ──────────────────────────────────────────────── -->
+  <main class="main-content">
+    <div class="card">
+
+      <!-- STEP 1: Upload -->
+      <div id="view-upload" class="view active">
+        <div class="card-header">
+          <div class="step-badge">Step 1 of 2</div>
+          <h2 class="card-title">Upload Bank Statement</h2>
+          <p class="card-desc">Drag &amp; drop your file or click to browse. Max 20 MB.</p>
+        </div>
+
+        <form id="upload-form" enctype="multipart/form-data">
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+               aria-label="File upload area">
+            <div class="drop-icon">
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+                <circle cx="26" cy="26" r="26" fill="#EEF1F8"/>
+                <path d="M26 34V22M26 22L21 27M26 22L31 27" stroke="#1B2A4A"
+                      stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M17 38h18" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="drop-primary">Drop your file here</p>
+            <p class="drop-secondary">or <span class="link-text">click to browse</span></p>
+            <p class="drop-formats">PDF &nbsp;·&nbsp; XLSX &nbsp;·&nbsp; XLS</p>
+            <input type="file" id="file-input" name="file" accept=".pdf,.xlsx,.xls,.xlsm"
+                   class="file-input-hidden" />
+          </div>
+
+          <!-- Selected file preview -->
+          <div id="file-preview" class="file-preview hidden">
+            <div class="file-icon">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="6" fill="#EEF1F8"/>
+                <path d="M11 9h10l6 6v14a2 2 0 01-2 2H11a2 2 0 01-2-2V11a2 2 0 012-2z"
+                      stroke="#1B2A4A" stroke-width="1.8" fill="none"/>
+                <path d="M21 9v7h6" stroke="#1B2A4A" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+              </svg>
+            </div>
+            <div class="file-info">
+              <span id="file-name" class="file-name-text"></span>
+              <span id="file-size" class="file-size-text"></span>
+            </div>
+            <button type="button" id="btn-clear" class="btn-clear" aria-label="Remove file">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="#888" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div id="error-upload" class="alert alert-error hidden"></div>
+
+          <button type="submit" id="btn-submit" class="btn btn-primary btn-full" disabled>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0">
+              <path d="M9 1v10M9 1L5 5M9 1l4 4" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M1 13v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Process Statement
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: Processing -->
+      <div id="view-processing" class="view hidden">
+        <div class="processing-content">
+          <div class="spinner-ring">
+            <svg class="spinner-svg" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#EEF1F8" stroke-width="5"/>
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#C9A84C" stroke-width="5"
+                      stroke-dasharray="138" stroke-dashoffset="100"
+                      stroke-linecap="round" class="spinner-arc"/>
+            </svg>
+          </div>
+          <h2 class="processing-title">Analysing Your Statement</h2>
+          <p id="processing-status" class="processing-status">Parsing file…</p>
+          <div class="processing-steps">
+            <div class="proc-step" id="ps-parse">
+              <span class="ps-dot"></span> Extracting transactions
+            </div>
+            <div class="proc-step" id="ps-ai">
+              <span class="ps-dot"></span> AI categorisation (Claude)
+            </div>
+            <div class="proc-step" id="ps-excel">
+              <span class="ps-dot"></span> Generating Excel summary
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Result -->
+      <div id="view-result" class="view hidden">
+        <div class="result-content">
+          <div class="result-icon">
+            <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+              <circle cx="30" cy="30" r="30" fill="#E8F5E9"/>
+              <path d="M18 30l9 9 15-16" stroke="#1A5C2E" stroke-width="3.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="result-title">Summary Ready</h2>
+          <p class="result-sub">Your bank statement has been analysed and categorised.</p>
+
+          <!-- Stats grid -->
+          <div id="stats-grid" class="stats-grid">
+            <div class="stat-card stat-credit">
+              <span class="stat-label">Total Credits</span>
+              <span id="stat-credit-total" class="stat-value">—</span>
+              <span id="stat-credit-count" class="stat-count"></span>
+            </div>
+            <div class="stat-card stat-debit">
+              <span class="stat-label">Total Debits</span>
+              <span id="stat-debit-total" class="stat-value">—</span>
+              <span id="stat-debit-count" class="stat-count"></span>
+            </div>
+            <div class="stat-card stat-net">
+              <span class="stat-label">Net Balance</span>
+              <span id="stat-net-balance" class="stat-value">—</span>
+              <span id="stat-txn-count" class="stat-count"></span>
+            </div>
+          </div>
+
+          <a id="btn-download" href="#" class="btn btn-primary btn-full btn-download">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0">
+              <path d="M9 1v10M9 11L5 7M9 11l4-4" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M1 13v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Download Bank Summary (Excel)
+          </a>
+
+          <button id="btn-new" class="btn btn-outline btn-full" style="margin-top:12px">
+            Process Another Statement
+          </button>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div id="view-error" class="view hidden">
+        <div class="error-content">
+          <div class="error-icon">
+            <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+              <circle cx="30" cy="30" r="30" fill="#FBE9E9"/>
+              <path d="M30 18v16" stroke="#7B1818" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="30" cy="40" r="2.5" fill="#7B1818"/>
+            </svg>
+          </div>
+          <h2 class="result-title">Processing Failed</h2>
+          <p id="error-message" class="error-detail"></p>
+          <button id="btn-retry" class="btn btn-outline btn-full" style="margin-top:24px">
+            Try Again
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+
+    <!-- Feature strip -->
+    <div class="feature-strip">
+      <div class="feature">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Multi-bank support</span>
+      </div>
+      <div class="feature">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="#C9A84C" stroke-width="1.8"/>
+          <path d="M12 6v6l4 2" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>AI categorisation</span>
+      </div>
+      <div class="feature">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="#C9A84C" stroke-width="1.8"/>
+          <path d="M7 12h10M7 8h5M7 16h7" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Formatted Excel output</span>
+      </div>
+      <div class="feature">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                stroke="#C9A84C" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span>Secure &amp; private</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── FOOTER ────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-firm">F VOHRA &amp; CO. &nbsp;·&nbsp; Chartered Accountants</p>
+      <p class="footer-copy">&copy; 2025 F Vohra &amp; Co. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
