@@ -3,6 +3,8 @@ File parsers — extracts raw transaction DataFrames from PDF or Excel bank stat
 Supports digital (non-scanned) PDFs and all major Excel formats.
 """
 
+import re
+
 import pandas as pd
 import pdfplumber
 
@@ -30,16 +32,30 @@ def parse_pdf(file_path: str) -> pd.DataFrame:
                         all_rows.append(row)
 
     if not all_rows:
+        # Fallback: try line-by-line text extraction
+        with pdfplumber.open(file_path) as pdf:
+            for page in pdf.pages:
+                text = page.extract_text()
+                if text:
+                    for line in text.split("\n"):
+                        cells = line.split()
+                        if cells:
+                            all_rows.append(cells)
+
+    if not all_rows:
         raise ValueError(
             "No tables found in the PDF. "
             "The file may be scanned/image-based — please use a digital bank statement."
         )
 
-    # Locate header row within first 20 rows
+    # Locate header row within first 50 rows — require whole-word "date" to avoid
+    # matching "updated", "validated", etc. from account-info sections
     header_idx = 0
-    for i, row in enumerate(all_rows[:20]):
+    for i, row in enumerate(all_rows[:50]):
         text = " ".join(str(c).lower() for c in row if c)
-        if any(kw in text for kw in ("date", "narration", "particulars", "debit", "withdrawal")):
+        has_date = bool(re.search(r"\bdate\b", text))
+        has_amount = any(kw in text for kw in ("narration", "particulars", "debit", "withdrawal", "credit", "amount"))
+        if has_date and has_amount:
             header_idx = i
             break
 

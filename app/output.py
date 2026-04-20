@@ -59,7 +59,7 @@ def write_transaction_sheet(ws, transactions: list[dict], sheet_type: str) -> fl
             txn["description"],
             txn["cheque"] or "",
             txn["amount"],
-            txn["category"] or "Others",
+            txn.get("comment") or txn.get("category") or "Others",
         ])
         total += txn["amount"]
 

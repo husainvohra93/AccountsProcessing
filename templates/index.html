@@ -30,6 +30,12 @@
       </div>
       <nav class="header-nav">
         <span class="nav-tool-badge">Bank Statement Processor</span>
+        <button class="btn-manage-rules" id="btn-open-rules" title="Manage client rules">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Manage Rules
+        </button>
       </nav>
     </div>
   </header>
@@ -40,7 +46,7 @@
       <h1 class="hero-title">Bank Statement <span class="gold">Analyser</span></h1>
       <p class="hero-sub">
         Upload any Indian bank statement (PDF or Excel) and receive a professionally
-        formatted summary with AI-powered transaction categorisation — instantly.
+        formatted summary with smart rule-based transaction categorisation — instantly.
       </p>
       <div class="supported-banks">
         <span class="banks-label">Supported banks:</span>
@@ -69,6 +75,31 @@
         </div>
 
         <form id="upload-form" enctype="multipart/form-data">
+
+          <!-- Client selector -->
+          <div class="field-group">
+            <label class="field-label" for="client-select">Client</label>
+            <div class="client-select-wrap">
+              <select id="client-select" name="client_slug" class="field-select">
+                <option value="">— No client (base rules only) —</option>
+              </select>
+              <button type="button" id="btn-add-client" class="btn-icon-pill" title="Add new client">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                New client
+              </button>
+            </div>
+            <!-- Inline new-client input (hidden by default) -->
+            <div id="new-client-row" class="new-client-row hidden">
+              <input type="text" id="new-client-name" class="field-input" placeholder="Enter client name…" maxlength="80" />
+              <button type="button" id="btn-save-client" class="btn btn-primary btn-sm">Save</button>
+              <button type="button" id="btn-cancel-client" class="btn btn-outline btn-sm">Cancel</button>
+            </div>
+            <div id="client-error" class="alert alert-error hidden" style="margin-top:8px"></div>
+          </div>
+
+          <!-- Drop zone -->
           <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
                aria-label="File upload area">
             <div class="drop-icon">
@@ -138,8 +169,8 @@
             <div class="proc-step" id="ps-parse">
               <span class="ps-dot"></span> Extracting transactions
             </div>
-            <div class="proc-step" id="ps-ai">
-              <span class="ps-dot"></span> AI categorisation (Claude)
+            <div class="proc-step" id="ps-cat">
+              <span class="ps-dot"></span> Rule-based categorisation
             </div>
             <div class="proc-step" id="ps-excel">
               <span class="ps-dot"></span> Generating Excel summary
@@ -161,7 +192,6 @@
           <h2 class="result-title">Summary Ready</h2>
           <p class="result-sub">Your bank statement has been analysed and categorised.</p>
 
-          <!-- Stats grid -->
           <div id="stats-grid" class="stats-grid">
             <div class="stat-card stat-credit">
               <span class="stat-label">Total Credits</span>
@@ -208,9 +238,7 @@
           </div>
           <h2 class="result-title">Processing Failed</h2>
           <p id="error-message" class="error-detail"></p>
-          <button id="btn-retry" class="btn btn-outline btn-full" style="margin-top:24px">
-            Try Again
-          </button>
+          <button id="btn-retry" class="btn btn-outline btn-full" style="margin-top:24px">Try Again</button>
         </div>
       </div>
 
@@ -227,10 +255,11 @@
       </div>
       <div class="feature">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="#C9A84C" stroke-width="1.8"/>
-          <path d="M12 6v6l4 2" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 12l2 2 4-4" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>AI categorisation</span>
+        <span>Rule-based categorisation</span>
       </div>
       <div class="feature">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -244,7 +273,7 @@
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
                 stroke="#C9A84C" stroke-width="1.8" stroke-linejoin="round"/>
         </svg>
-        <span>Secure &amp; private</span>
+        <span>Client-specific rules</span>
       </div>
     </div>
   </main>
@@ -256,6 +285,294 @@
       <p class="footer-copy">&copy; 2025 F Vohra &amp; Co. All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MANAGE RULES MODAL
+  ════════════════════════════════════════════════════════════════ -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Manage Client Rules</h2>
+        <button class="modal-close" id="btn-close-rules" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Client picker inside modal -->
+      <div class="modal-client-bar">
+        <div class="modal-client-select-wrap">
+          <select id="modal-client-select" class="field-select">
+            <option value="">— Select a client —</option>
+          </select>
+        </div>
+        <button type="button" id="modal-btn-add-client" class="btn-icon-pill">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          New client
+        </button>
+      </div>
+
+      <!-- Inline new-client row inside modal -->
+      <div id="modal-new-client-row" class="new-client-row hidden" style="margin:0 0 16px">
+        <input type="text" id="modal-new-client-name" class="field-input" placeholder="Client name…" maxlength="80" />
+        <button type="button" id="modal-btn-save-client" class="btn btn-primary btn-sm">Save</button>
+        <button type="button" id="modal-btn-cancel-client" class="btn btn-outline btn-sm">Cancel</button>
+      </div>
+      <div id="modal-client-error" class="alert alert-error hidden" style="margin-bottom:12px"></div>
+
+      <!-- Tab bar (hidden until client selected) -->
+      <div id="rules-tab-bar" class="rules-tab-bar hidden">
+        <button class="rules-tab active" data-tab="category-rules">Category Rules</button>
+        <button class="rules-tab" data-tab="keyword-comments">Keyword Comments</button>
+      </div>
+
+      <!-- Rules panel (hidden until client selected) -->
+      <div id="rules-panel" class="rules-panel hidden">
+
+        <!-- TAB: Category Rules -->
+        <div id="tab-category-rules" class="tab-pane active">
+
+          <!-- Add rule form -->
+          <div class="add-rule-form">
+            <h3 class="rules-section-title">Add Rule</h3>
+            <div class="add-rule-fields">
+              <input type="text"   id="rule-keyword"  class="field-input" placeholder="Keyword / phrase in description" />
+              <select              id="rule-type"     class="field-select rule-type-select">
+                <option value="debit">Debit</option>
+                <option value="credit">Credit</option>
+                <option value="both">Both</option>
+              </select>
+              <select              id="rule-category" class="field-select rule-cat-select">
+                <optgroup label="Credit">
+                  <option>Salary</option>
+                  <option>Business Income</option>
+                  <option>Bank Interest</option>
+                  <option>FD Interest</option>
+                  <option>Mutual Fund Redemption</option>
+                  <option>LIC Maturity/Claim</option>
+                  <option>Pension/Superannuation</option>
+                  <option>Dividend</option>
+                  <option>Rental Income</option>
+                  <option>Rent Received</option>
+                  <option>Refund/Reversal</option>
+                  <option>Tax Refund</option>
+                  <option>Gift/Transfer Received</option>
+                  <option>Loan Disbursed</option>
+                </optgroup>
+                <optgroup label="Debit">
+                  <option>Rent</option>
+                  <option>Rent Paid</option>
+                  <option>Mutual Fund SIP</option>
+                  <option>Mutual Fund Investment</option>
+                  <option>LIC/Insurance Premium</option>
+                  <option>Income Tax Payment</option>
+                  <option>GST/TDS Payment</option>
+                  <option>Food &amp; Dining</option>
+                  <option>Utilities</option>
+                  <option>Mobile/Internet/DTH</option>
+                  <option>Medical</option>
+                  <option>Shopping</option>
+                  <option>Travel &amp; Transport</option>
+                  <option>EMI/Loan Repayment</option>
+                  <option>Credit Card Payment</option>
+                  <option>ATM Withdrawal</option>
+                  <option>Transfer to Family/Friends</option>
+                  <option>Education</option>
+                  <option>Entertainment</option>
+                  <option>Charity/Donation</option>
+                  <option>Bank Charges</option>
+                  <option>Investment</option>
+                </optgroup>
+                <optgroup label="Other">
+                  <option>Suspense</option>
+                  <option>Others</option>
+                </optgroup>
+              </select>
+              <button type="button" id="btn-add-rule" class="btn btn-primary btn-sm">
+                + Add
+              </button>
+            </div>
+            <div id="rule-error" class="alert alert-error hidden" style="margin-top:8px"></div>
+          </div>
+
+          <!-- Existing rules table -->
+          <div class="rules-table-wrap">
+            <h3 class="rules-section-title" style="margin-bottom:10px">
+              Client Rules
+              <span id="rule-count-badge" class="rule-count-badge">0</span>
+            </h3>
+            <div id="rules-empty" class="rules-empty hidden">
+              No custom rules yet. Add one above — client rules take priority over base rules.
+            </div>
+            <table id="rules-table" class="rules-table hidden">
+              <thead>
+                <tr>
+                  <th>Keyword</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="rules-tbody"></tbody>
+            </table>
+          </div>
+
+        </div><!-- /tab-category-rules -->
+
+        <!-- TAB: Keyword Comments -->
+        <div id="tab-keyword-comments" class="tab-pane">
+
+          <!-- Add comment form -->
+          <div class="add-rule-form">
+            <h3 class="rules-section-title">Add Keyword Comment</h3>
+            <div class="add-rule-fields">
+              <input type="text" id="comment-keyword" class="field-input" placeholder="Keyword / phrase in description" />
+              <select id="comment-type" class="field-select rule-type-select">
+                <option value="debit">Debit</option>
+                <option value="credit">Credit</option>
+                <option value="both">Both</option>
+              </select>
+              <input type="text" id="comment-text" class="field-input" placeholder="Comment text for Excel output" />
+              <button type="button" id="btn-add-comment" class="btn btn-primary btn-sm">
+                + Add
+              </button>
+            </div>
+            <div id="comment-error" class="alert alert-error hidden" style="margin-top:8px"></div>
+          </div>
+
+          <!-- Comments table -->
+          <div class="rules-table-wrap">
+            <h3 class="rules-section-title" style="margin-bottom:10px">
+              Keyword Comments
+              <span id="comment-count-badge" class="rule-count-badge">0</span>
+            </h3>
+            <div id="comments-empty" class="rules-empty hidden">
+              No keyword comments yet. Add one above — when a keyword matches, its comment appears in the Excel Comments column instead of the category.
+            </div>
+            <table id="comments-table" class="rules-table hidden">
+              <thead>
+                <tr>
+                  <th>Keyword</th>
+                  <th>Type</th>
+                  <th>Comment Text</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="comments-tbody"></tbody>
+            </table>
+          </div>
+
+        </div><!-- /tab-keyword-comments -->
+
+      </div><!-- /rules-panel -->
+
+    </div><!-- /modal -->
+  </div><!-- /modal-backdrop -->
+
+  <!-- Edit-rule modal (inline row editing) -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Rule</h2>
+        <button class="modal-close" id="btn-close-edit" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding:4px 0 8px">
+        <input  type="hidden" id="edit-rule-id" />
+        <div>
+          <label class="field-label">Keyword / phrase</label>
+          <input type="text" id="edit-keyword" class="field-input" />
+        </div>
+        <div>
+          <label class="field-label">Transaction type</label>
+          <select id="edit-type" class="field-select">
+            <option value="debit">Debit</option>
+            <option value="credit">Credit</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Category</label>
+          <select id="edit-category" class="field-select">
+            <optgroup label="Credit">
+              <option>Salary</option><option>Business Income</option>
+              <option>Bank Interest</option><option>FD Interest</option>
+              <option>Mutual Fund Redemption</option><option>LIC Maturity/Claim</option>
+              <option>Pension/Superannuation</option><option>Dividend</option>
+              <option>Rental Income</option><option>Rent Received</option><option>Refund/Reversal</option>
+              <option>Tax Refund</option><option>Gift/Transfer Received</option>
+              <option>Loan Disbursed</option>
+            </optgroup>
+            <optgroup label="Debit">
+              <option>Rent</option><option>Rent Paid</option><option>Mutual Fund SIP</option>
+              <option>Mutual Fund Investment</option><option>LIC/Insurance Premium</option>
+              <option>Income Tax Payment</option><option>GST/TDS Payment</option>
+              <option>Food &amp; Dining</option><option>Utilities</option>
+              <option>Mobile/Internet/DTH</option><option>Medical</option>
+              <option>Shopping</option><option>Travel &amp; Transport</option>
+              <option>EMI/Loan Repayment</option><option>Credit Card Payment</option>
+              <option>ATM Withdrawal</option><option>Transfer to Family/Friends</option>
+              <option>Education</option><option>Entertainment</option>
+              <option>Charity/Donation</option><option>Bank Charges</option>
+              <option>Investment</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option>Suspense</option><option>Others</option>
+            </optgroup>
+          </select>
+        </div>
+        <div id="edit-rule-error" class="alert alert-error hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" id="btn-cancel-edit" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" id="btn-save-edit"   class="btn btn-primary btn-sm">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit-comment modal -->
+  <div id="edit-comment-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Keyword Comment</h2>
+        <button class="modal-close" id="btn-close-edit-comment" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding:4px 0 8px">
+        <input type="hidden" id="edit-comment-id" />
+        <div>
+          <label class="field-label">Keyword / phrase</label>
+          <input type="text" id="edit-comment-keyword" class="field-input" />
+        </div>
+        <div>
+          <label class="field-label">Transaction type</label>
+          <select id="edit-comment-type" class="field-select">
+            <option value="debit">Debit</option>
+            <option value="credit">Credit</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Comment text</label>
+          <input type="text" id="edit-comment-text" class="field-input" />
+        </div>
+        <div id="edit-comment-error" class="alert alert-error hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" id="btn-cancel-edit-comment" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" id="btn-save-edit-comment"   class="btn btn-primary btn-sm">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/script.js"></script>
 </body>

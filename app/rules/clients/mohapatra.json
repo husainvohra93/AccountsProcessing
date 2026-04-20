@@ -1,0 +1,49 @@
+{
+  "client_name": "Mohapatra",
+  "slug": "mohapatra",
+  "mappings": [],
+  "keyword_comments": [
+    {
+      "id": "4c82e44a",
+      "keyword": "LIC OF INDIA IPP CELL NEFT",
+      "comment": "LIC",
+      "type": "credit"
+    },
+    {
+      "id": "abfa88a1",
+      "keyword": "HDFC ELSS TAXSAVER FUND INCOME DISTRIBUT",
+      "comment": "Dividend from HDFC MF",
+      "type": "credit"
+    },
+    {
+      "id": "2bc5fecf",
+      "keyword": "MR MITRADUTTA MOHAPATRA-/ATTN/-",
+      "comment": "Transfer from IDFC Account",
+      "type": "credit"
+    },
+    {
+      "id": "4af4201b",
+      "keyword": "C4S Rights Iss/CARE4SIGN",
+      "comment": "Care4Sign Investment Rights Issue",
+      "type": "debit"
+    },
+    {
+      "id": "9cb6ea9f",
+      "keyword": "DEEPA MISH/UBIN",
+      "comment": "Gift to Wife",
+      "type": "debit"
+    },
+    {
+      "id": "7801b5ae",
+      "keyword": "JEEN ACADEMIC VILLA",
+      "comment": "Rent",
+      "type": "credit"
+    },
+    {
+      "id": "895cba92",
+      "keyword": "SUBHANKAR DHAR-OTHERS-INTEREST",
+      "comment": "Interest",
+      "type": "credit"
+    }
+  ]
+}

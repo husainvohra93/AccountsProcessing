@@ -368,6 +368,74 @@ Open **http://localhost:8502** in your browser.
 4. Review the stats (total credits, debits, net balance)
 5. Click **Download Bank Summary (Excel)**
 
+---
+
+### Starting with Uvicorn directly (Terminal)
+
+Use this method to run on a custom port (e.g. 8503) with live reload during development.
+
+**Step 1 — Open a terminal in the project folder**
+
+```
+d:\AI\Claude_Projects\AccountsProcessing
+```
+
+**Step 2 — Activate the virtual environment**
+
+```bash
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+
+# Windows (Command Prompt)
+.venv\Scripts\activate.bat
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+You should see `(.venv)` prefixed to your prompt.
+
+**Step 3 — Confirm your `.env` has a valid API key**
+
+```env
+ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxx
+```
+
+**Step 4 — Start the server**
+
+```bash
+uvicorn app.main:app --reload --port 8503
+```
+
+| Flag | Purpose |
+|---|---|
+| `app.main:app` | Python module path → `app/main.py`, FastAPI instance named `app` |
+| `--reload` | Auto-restarts the server whenever a `.py` file changes (dev only) |
+| `--port 8503` | Binds to port 8503 instead of the default 8000 |
+
+**Step 5 — Open the app**
+
+```
+http://127.0.0.1:8503
+```
+
+**Expected terminal output on success:**
+
+```
+INFO:     Will watch for changes in these directories: [...]
+INFO:     Uvicorn running on http://127.0.0.1:8503 (Press CTRL+C to quit)
+INFO:     Started reloader process [...] using WatchFiles
+INFO:     Started server process [...]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
+
+**Step 6 — Stop the server**
+
+Press **Ctrl+C** in the terminal.
+
+---
+
 ### Stopping the Application
 
 ```bash

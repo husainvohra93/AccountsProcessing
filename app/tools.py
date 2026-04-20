@@ -6,14 +6,15 @@ transaction lists are never serialised into the message thread — Claude
 only sees counts and summaries, keeping the context lean.
 """
 
-import json
-from datetime import datetime
 from pathlib import Path
 
 from app.parser import parse_pdf, parse_excel
 from app.normalizer import normalize_transactions
 from app.categorizer import categorize_transactions
 from app.output import generate_summary_excel
+
+# client_slug is threaded through ToolRegistry so the rule engine can load
+# client-specific mappings without passing it through the Claude message thread.
 
 
 # ── Tool schemas (passed to Claude) ──────────────────────────────────────────
@@ -82,8 +83,8 @@ class ToolRegistry:
     without ever being serialised into the Claude message thread.
     """
 
-    def __init__(self, anthropic_client):
-        self._client = anthropic_client
+    def __init__(self, client_slug: str | None = None):
+        self._client_slug = client_slug
         self._transactions: list[dict] = []   # set by parse, read by categorize
         self._categorized: list[dict] = []    # set by categorize, read by generate
 
@@ -127,7 +128,7 @@ class ToolRegistry:
         try:
             self._categorized = categorize_transactions(
                 [t.copy() for t in self._transactions],
-                self._client,
+                client_slug=self._client_slug,
             )
 
             # Build category breakdown for Claude's awareness

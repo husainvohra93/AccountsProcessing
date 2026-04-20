@@ -17,8 +17,9 @@ build/
 venv/
 env/
 
-# Generated output files
-temp_outputs/
+# Generated output files — ignore contents, keep folder
+temp_outputs/*
+!temp_outputs/.gitkeep
 
 # IDE
 .vscode/

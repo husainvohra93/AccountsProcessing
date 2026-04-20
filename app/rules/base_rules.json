@@ -1,0 +1,163 @@
+{
+  "version": "1.0",
+  "rules": [
+
+    { "id": "cr_sal_001", "pattern": "SALARY|SALRY|SAL CR|SAL CREDIT|SALARY CREDIT", "category": "Salary", "types": ["credit"], "priority": 90 },
+    { "id": "cr_sal_002", "pattern": "PAYROLL|PAY ROLL|PAY CREDIT|MONTHLY PAY|MONTHLY SALARY", "category": "Salary", "types": ["credit"], "priority": 90 },
+    { "id": "cr_sal_003", "pattern": "STIPEND|WAGES|WAGE CREDIT|EMOLUMENT|REMUNERATION", "category": "Salary", "types": ["credit"], "priority": 88 },
+    { "id": "cr_sal_004", "pattern": "HR SALARY|HRM PAY|SALARY DISBURSEMENT|SAL DISB", "category": "Salary", "types": ["credit"], "priority": 88 },
+
+    { "id": "cr_biz_001", "pattern": "BUSINESS INCOME|TRADE RECEIPT|INVOICE PAYMENT|COMMISSION RECEIVED|CONSULTANCY FEES", "category": "Business Income", "types": ["credit"], "priority": 85 },
+    { "id": "cr_biz_002", "pattern": "PROFESSIONAL FEES|PROFESSIONAL INCOME|SALE PROCEEDS|EXPORT PROCEEDS", "category": "Business Income", "types": ["credit"], "priority": 85 },
+
+    { "id": "cr_int_001", "pattern": "SB INT|SB INTEREST|SAVINGS INT|SAVINGS INTEREST|INT ON SB|INTEREST ON SAVING", "category": "Bank Interest", "types": ["credit"], "priority": 92 },
+    { "id": "cr_int_002", "pattern": "INT CR|INTRST|INTEREST CREDIT|INTEREST PAID|INTT CREDIT", "category": "Bank Interest", "types": ["credit"], "priority": 85 },
+    { "id": "cr_int_003", "pattern": "QUARTERLY INT|HALF YEARLY INT|ANNUAL INT|SAVINGS BANK INT", "category": "Bank Interest", "types": ["credit"], "priority": 85 },
+    { "id": "cr_int_004", "pattern": "Int\\.Pd", "category": "Bank Interest", "types": ["credit"], "priority": 85 },
+
+    { "id": "cr_fdi_001", "pattern": "FD INT|FDR INT|FIXED DEPOSIT INT|INT ON FD|INTEREST ON FD|FD INTEREST", "category": "FD Interest", "types": ["credit"], "priority": 93 },
+    { "id": "cr_fdi_002", "pattern": "TERM DEPOSIT INT|TD INT|RD INT|RECURRING DEPOSIT INT|STD INT", "category": "FD Interest", "types": ["credit"], "priority": 93 },
+    { "id": "cr_fdi_003", "pattern": "FLEXI DEPOSIT INT|SWEEP INT|FLOAT INT", "category": "FD Interest", "types": ["credit"], "priority": 92 },
+
+    { "id": "cr_mfr_001", "pattern": "MF REDEMPTION|MF RED|MUTUAL FUND RED|MF REDMN|FOLIO RED|MUTUAL FUND REDEMP", "category": "Mutual Fund Redemption", "types": ["credit"], "priority": 95 },
+    { "id": "cr_mfr_002", "pattern": "CAMS REDEMPTION|KARVY RED|XSIP RED|KFINTECH RED|FRANKLIN RED", "category": "Mutual Fund Redemption", "types": ["credit"], "priority": 95 },
+    { "id": "cr_mfr_003", "pattern": "SWP|SYSTEMATIC WITHDRAWAL|FUND REDEMPTION|UNIT REDEMPTION", "category": "Mutual Fund Redemption", "types": ["credit"], "priority": 93 },
+
+    { "id": "cr_lic_001", "pattern": "LIC MATURITY|LIC CLAIM|LIC POLICY MATURITY|LIC BONUS", "category": "LIC Maturity/Claim", "types": ["credit"], "priority": 95 },
+    { "id": "cr_lic_002", "pattern": "POLICY MATURITY|POLICY CLAIM|INSURANCE CLAIM|INSUR CLAIM|MATURITY PROCEEDS", "category": "LIC Maturity/Claim", "types": ["credit"], "priority": 93 },
+    { "id": "cr_lic_003", "pattern": "MONEY BACK|ENDOWMENT MATURITY|SURVIVAL BENEFIT|DEATH CLAIM", "category": "LIC Maturity/Claim", "types": ["credit"], "priority": 93 },
+
+    { "id": "cr_pen_001", "pattern": "PENSION CREDIT|PENSION CR|PENS CR|FAMILY PENSION|GOVT PENSION", "category": "Pension/Superannuation", "types": ["credit"], "priority": 93 },
+    { "id": "cr_pen_002", "pattern": "SUPERANNUATION|EPFO|EPF CREDIT|PF CREDIT|EPS CREDIT|PROVIDENT FUND CR", "category": "Pension/Superannuation", "types": ["credit"], "priority": 93 },
+    { "id": "cr_pen_003", "pattern": "PPF MATURITY|PPF WITHDRAWAL|NPS WITHDRAWAL|NATIONAL PENSION|ATAL PENSION", "category": "Pension/Superannuation", "types": ["credit"], "priority": 93 },
+    { "id": "cr_pen_004", "pattern": "GRATUITY|LEAVE ENCASHMENT|RETIREMENT BENEFIT|RETIREMENT FUND", "category": "Pension/Superannuation", "types": ["credit"], "priority": 90 },
+
+    { "id": "cr_rnt_002", "pattern": "RENT\\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)|(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)\\s*RENT", "category": "Rent Received", "types": ["credit"], "priority": 94 },
+    { "id": "cr_rnt_001", "pattern": "RENT RECEIVED|RENTAL INCOME|HOUSE RENT RECEIVED|RENT RECEIPT|RENTAL CR", "category": "Rental Income", "types": ["credit"], "priority": 93 },
+
+    { "id": "cr_div_001", "pattern": "DIVIDEND|DIV CR|IDCW|INTERIM DIV|FINAL DIV|SPECIAL DIVIDEND", "category": "Dividend", "types": ["credit"], "priority": 95 },
+    { "id": "cr_div_002", "pattern": "DIV CREDIT|DIVIDND|DIVIDENT", "category": "Dividend", "types": ["credit"], "priority": 93 },
+
+    { "id": "cr_txr_001", "pattern": "INCOME TAX REFUND|IT REFUND|TDS REFUND|ITRV|ITREFUND", "category": "Tax Refund", "types": ["credit"], "priority": 97 },
+    { "id": "cr_txr_002", "pattern": "INCOME TAX RETURN|TAX REFUND|REFUND FROM IT|IT DEPT REFUND|NSDL REFUND", "category": "Tax Refund", "types": ["credit"], "priority": 95 },
+    { "id": "cr_txr_003", "pattern": "GST REFUND|IGST REFUND|CGST REFUND|TCS REFUND", "category": "Tax Refund", "types": ["credit"], "priority": 95 },
+
+    { "id": "cr_ldn_001", "pattern": "LOAN DISBURSEMENT|LOAN DISB|HOME LOAN DISBURSED|PERSONAL LOAN CREDIT|LOAN CREDITED", "category": "Loan Disbursed", "types": ["credit"], "priority": 95 },
+    { "id": "cr_ldn_002", "pattern": "VEHICLE LOAN DISB|CAR LOAN DISB|EDUCATION LOAN DISB|GOLD LOAN DISB", "category": "Loan Disbursed", "types": ["credit"], "priority": 95 },
+    { "id": "cr_ldn_003", "pattern": "OVERDRAFT CREDIT|OD CREDIT|CC LIMIT CREDIT|CREDIT LINE", "category": "Loan Disbursed", "types": ["credit"], "priority": 90 },
+
+    { "id": "cr_ref_003", "pattern": "AMAZON REFUND|FLIPKART REFUND|IRCTC REFUND|ZOMATO REFUND|SWIGGY REFUND", "category": "Refund/Reversal", "types": ["credit"], "priority": 85 },
+    { "id": "cr_ref_004", "pattern": "EMI REFUND|LOAN REFUND|INSURANCE REFUND|PREMIUM REFUND", "category": "Refund/Reversal", "types": ["credit"], "priority": 85 },
+    { "id": "cr_ref_001", "pattern": "REFUND|REVERSAL|CASHBACK|CASH BACK|REBATE|REIMBURSEMENT", "category": "Refund/Reversal", "types": ["credit"], "priority": 80 },
+    { "id": "cr_ref_002", "pattern": "RETURN CREDIT|CHGS REVERSAL|CHARGES REVERSED|FEE REVERSAL|OVERCHARGE REFUND", "category": "Refund/Reversal", "types": ["credit"], "priority": 80 },
+    { "id": "cr_rev_001", "pattern": "REVERSAL-", "category": "Refund/Reversal", "types": ["credit"], "priority": 80 },
+
+    { "id": "dr_atm_001", "pattern": "ATM WDL|ATM CASH|ATM W/D|ATM WITHDRAWAL|CASH WITHDRAWAL ATM|CASH DISPENSER|ATM DEBIT|ATM TXN", "category": "ATM Withdrawal", "types": ["debit"], "priority": 98 },
+    { "id": "dr_atm_002", "pattern": "\\bATM\\b|\\bCDM\\b", "category": "ATM Withdrawal", "types": ["debit"], "priority": 97 },
+
+    { "id": "dr_cc_001", "pattern": "CREDIT CARD PAYMENT|CC PAYMENT|CREDITCARD|CREDIT CARD BILL|CC BILL PAYMENT", "category": "Credit Card Payment", "types": ["debit"], "priority": 97 },
+    { "id": "dr_cc_002", "pattern": "\\bCRED\\b|CRED PAYMENT|CRED APP", "category": "Credit Card Payment", "types": ["debit"], "priority": 95 },
+    { "id": "dr_cc_003", "pattern": "HDFC CC|ICICI CC|SBI CARD|AXIS CC|KOTAK CC|INDUSIND CC|AMEX PAYMENT", "category": "Credit Card Payment", "types": ["debit"], "priority": 93 },
+    { "id": "dr_cc_004", "pattern": "AMERICAN EXPRESS|DINERS CLUB|RBL CARD|YES BANK CARD|STANDARD CHARTERED CARD", "category": "Credit Card Payment", "types": ["debit"], "priority": 92 },
+
+    { "id": "dr_emi_001", "pattern": "\\bEMI\\b|HOME LOAN EMI|CAR LOAN EMI|PERSONAL LOAN EMI|LOAN REPAYMENT|LOAN INSTALLMENT", "category": "EMI/Loan Repayment", "types": ["debit"], "priority": 95 },
+    { "id": "dr_emi_002", "pattern": "NACH LOAN|ECS LOAN|NACH EMI|SI LOAN|AUTO DEBIT LOAN", "category": "EMI/Loan Repayment", "types": ["debit"], "priority": 95 },
+    { "id": "dr_emi_003", "pattern": "BAJAJ FIN|BAJAJ FINANCE|HDFC HOME LOAN|SBI HOME LOAN|PNB HOME LOAN|\\bLICHFL\\b", "category": "EMI/Loan Repayment", "types": ["debit"], "priority": 92 },
+    { "id": "dr_emi_004", "pattern": "TATA CAPITAL|MAHINDRA FINANCE|MUTHOOT|MANAPPURAM|L&T FINANCE|FULLERTON", "category": "EMI/Loan Repayment", "types": ["debit"], "priority": 90 },
+    { "id": "dr_emi_005", "pattern": "VEHICLE LOAN|TWO WHEELER LOAN|GOLD LOAN|EDUCATION LOAN|CONSUMER LOAN|BUSINESS LOAN", "category": "EMI/Loan Repayment", "types": ["debit"], "priority": 88 },
+
+    { "id": "dr_sip_001", "pattern": "\\bSIP\\b|MUTUAL FUND SIP|MF SIP|NACH MF|ECS MF|\\bISIP\\b|\\bXSIP\\b", "category": "Mutual Fund SIP", "types": ["debit"], "priority": 95 },
+    { "id": "dr_sip_002", "pattern": "BSE STAR MF|NSE MFSS|\\bCAMS\\b|\\bKARVY\\b|KFINTECH|FRANKLIN MF|DSP MF|AXIS MF|MIRAE MF", "category": "Mutual Fund SIP", "types": ["debit"], "priority": 90 },
+    { "id": "dr_sip_003", "pattern": "HDFC MF|SBI MF|ICICI MF|KOTAK MF|NIPPON MF|TATA MF|UTI MF|ADITYA BIRLA MF|PPFAS|QUANT MF", "category": "Mutual Fund SIP", "types": ["debit"], "priority": 90 },
+    { "id": "dr_sip_004", "pattern": "GROWW MF|PAYTM MONEY MF|ZERODHA MF|COIN MF|MF FOLIO", "category": "Mutual Fund SIP", "types": ["debit"], "priority": 88 },
+
+    { "id": "dr_mfi_001", "pattern": "MF PURCHASE|MUTUAL FUND PURCHASE|MF LUMPSUM|FOLIO PURCHASE|MF INVEST", "category": "Mutual Fund Investment", "types": ["debit"], "priority": 93 },
+
+    { "id": "dr_inv_001", "pattern": "\\bZERODHA\\b|\\bUPSTOX\\b|\\bGROWW\\b|ANGEL BROKING|ANGEL ONE|PAYTM MONEY|MOTILAL OSWAL", "category": "Investment", "types": ["debit"], "priority": 92 },
+    { "id": "dr_inv_002", "pattern": "\\bSHAREKHAN\\b|\\bIIFL\\b|\\b5PAISA\\b|HDFC SECURITIES|ICICI DIRECT|KOTAK SECURITIES|EDELWEISS", "category": "Investment", "types": ["debit"], "priority": 92 },
+    { "id": "dr_inv_003", "pattern": "DEMAT|SHARE PURCHASE|STOCK PURCHASE|EQUITY PURCHASE|IPO PAYMENT|IPO APPLICATION", "category": "Investment", "types": ["debit"], "priority": 88 },
+    { "id": "dr_inv_004", "pattern": "\\bNPS\\b|NATIONAL PENSION SCHEME|\\bPPF\\b|SUKANYA SAMRIDDHI|SOVEREIGN GOLD BOND|SGBS", "category": "Investment", "types": ["debit"], "priority": 93 },
+    { "id": "dr_inv_005", "pattern": "Invstmt", "category": "Investment", "types": ["debit"], "priority": 88 },
+
+    { "id": "dr_tax_001", "pattern": "INCOME TAX CHALLAN|INCOME TAX PAYMENT|ADVANCE TAX|SELF ASSESSMENT TAX|CHALLAN 280", "category": "Income Tax Payment", "types": ["debit"], "priority": 97 },
+    { "id": "dr_tax_002", "pattern": "\\bITNS\\b|IT DEPT|NSDL TAX|TDS PAYMENT|TCS PAYMENT", "category": "Income Tax Payment", "types": ["debit"], "priority": 95 },
+    { "id": "dr_tax_003", "pattern": "SELF TAX|ITPAYMENT|TAX CHALLAN", "category": "Income Tax Payment", "types": ["debit"], "priority": 93 },
+
+    { "id": "dr_gst_001", "pattern": "GST PAYMENT|GSTPAYMENT|GSTIN PAYMENT|GST CHALLAN|GST PORTAL", "category": "GST/TDS Payment", "types": ["debit"], "priority": 95 },
+    { "id": "dr_gst_002", "pattern": "TDS CHALLAN|TCS CHALLAN|\\bIGST\\b|\\bCGST\\b|\\bSGST\\b", "category": "GST/TDS Payment", "types": ["debit"], "priority": 95 },
+
+    { "id": "dr_lic_001", "pattern": "LIC PREMIUM|NACH LIC|ECS LIC|AUTO DEBIT LIC|LIC NACH|SI LIC", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 97 },
+    { "id": "dr_lic_002", "pattern": "\\bLIC\\b", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 93 },
+    { "id": "dr_lic_003", "pattern": "BAJAJ ALLIANZ|HDFC LIFE|ICICI PRU|ICICI PRUDENTIAL|MAX LIFE|KOTAK LIFE|SBI LIFE|TATA AIA", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 92 },
+    { "id": "dr_lic_004", "pattern": "STAR HEALTH|NIVA BUPA|CARE HEALTH|DIGIT INSURANCE|RELIGARE HEALTH|APOLLO MUNICH", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 92 },
+    { "id": "dr_lic_005", "pattern": "NEW INDIA INSURANCE|NATIONAL INSURANCE|ORIENTAL INSURANCE|UNITED INDIA|MEDICLAIM", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 92 },
+    { "id": "dr_lic_006", "pattern": "INSURANCE PREMIUM|INSUR PREMIUM|POLICY PREMIUM|LIFE INSURANCE PREMIUM|TERM INSURANCE", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 88 },
+    { "id": "dr_lic_007", "pattern": "NACH INSURANCE|ECS INSURANCE|NACH PREMIUM", "category": "LIC/Insurance Premium", "types": ["debit"], "priority": 93 },
+
+    { "id": "dr_rnt_004", "pattern": "RENT\\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)|(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)\\s*RENT", "category": "Rent Paid", "types": ["debit"], "priority": 94 },
+    { "id": "dr_rnt_001", "pattern": "HOUSE RENT|RENT PAYMENT|MONTHLY RENT|FLAT RENT|OFFICE RENT|SHOP RENT", "category": "Rent", "types": ["debit"], "priority": 93 },
+    { "id": "dr_rnt_002", "pattern": "RENTAL PAYMENT|NACH RENT|ECS RENT|ACCOMMODATION RENT|PG RENT|HOSTEL RENT", "category": "Rent", "types": ["debit"], "priority": 90 },
+    { "id": "dr_rnt_003", "pattern": "RENT", "category": "Rent", "types": ["debit"], "priority": 75 },
+
+    { "id": "dr_utl_001", "pattern": "BESCOM|\\bMSEB\\b|MSEDCL|TATA POWER|ADANI ELECTRICITY|\\bBSES\\b|\\bCESC\\b|WBSEDCL", "category": "Utilities", "types": ["debit"], "priority": 93 },
+    { "id": "dr_utl_002", "pattern": "TORRENT POWER|APEPDCL|TANGEDCO|\\bTNEB\\b|\\bDGVCL\\b|\\bPGVCL\\b|\\bUGVCL\\b|\\bMGVCL\\b", "category": "Utilities", "types": ["debit"], "priority": 93 },
+    { "id": "dr_utl_003", "pattern": "NBPDCL|SBPDCL|\\bKESCO\\b|\\bJVVNL\\b|\\bAVVNL\\b|HESCOM|GESCOM|MSEDC", "category": "Utilities", "types": ["debit"], "priority": 93 },
+    { "id": "dr_utl_004", "pattern": "ELECTRICITY BILL|ELECTRIC BILL|POWER BILL|EB PAYMENT|BIJLI BILL", "category": "Utilities", "types": ["debit"], "priority": 88 },
+    { "id": "dr_utl_005", "pattern": "MAHANAGAR GAS|\\bMGL\\b|\\bIGL\\b|INDRAPRASTHA GAS|GUJARAT GAS|SABARMATI GAS|GAS BILL", "category": "Utilities", "types": ["debit"], "priority": 93 },
+    { "id": "dr_utl_006", "pattern": "WATER BILL|WATER CHARGES|WATER SUPPLY|\\bBWSDB\\b|\\bBWSC\\b|NMMC WATER|MCGM WATER", "category": "Utilities", "types": ["debit"], "priority": 90 },
+
+    { "id": "dr_fod_001", "pattern": "ZOMATO|SWIGGY|\\bBLINKIT\\b|\\bZEPTO\\b|\\bDUNZO\\b|\\bGROFERS\\b|BIGBASKET", "category": "Food & Dining", "types": ["debit"], "priority": 92 },
+    { "id": "dr_fod_002", "pattern": "DOMINOS|PIZZA HUT|\\bKFC\\b|MCDONALD|BURGER KING|\\bSUBWAY\\b|DUNKIN", "category": "Food & Dining", "types": ["debit"], "priority": 90 },
+    { "id": "dr_fod_003", "pattern": "STARBUCKS|CAFE COFFEE DAY|\\bCCD\\b|\\bBARISTA\\b|COSTA COFFEE|THIRD WAVE", "category": "Food & Dining", "types": ["debit"], "priority": 90 },
+    { "id": "dr_fod_004", "pattern": "HALDIRAMS|BIKANERVALA|NATURALS ICE CREAM|BASKIN ROBBINS|KWALITY WALLS", "category": "Food & Dining", "types": ["debit"], "priority": 88 },
+    { "id": "dr_fod_005", "pattern": "DINEOUT|EAZYDINER|DINING|EATERY|DHABA|CANTEEN|FOOD COURT|MESS FEE|RESTAURANT", "category": "Food & Dining", "types": ["debit"], "priority": 75 },
+
+    { "id": "dr_shp_001", "pattern": "\\bAMAZON\\b|FLIPKART|\\bMYNTRA\\b|\\bNYKAA\\b|\\bAJIO\\b|\\bMEESHO\\b|SNAPDEAL", "category": "Shopping", "types": ["debit"], "priority": 90 },
+    { "id": "dr_shp_002", "pattern": "TATA CLIQ|TATACLIQ|\\bCROMA\\b|RELIANCE DIGITAL|VIJAY SALES|SANGEETHA MOBILES", "category": "Shopping", "types": ["debit"], "priority": 90 },
+    { "id": "dr_shp_003", "pattern": "\\bDMART\\b|D-MART|BIG BAZAAR|BIGBAZAAR|MORE SUPERMARKET|RELIANCE FRESH|STAR BAZAAR", "category": "Shopping", "types": ["debit"], "priority": 88 },
+    { "id": "dr_shp_004", "pattern": "LIFESTYLE|SHOPPERS STOP|PANTALOONS|WESTSIDE|FABINDIA|\\bBIBA\\b", "category": "Shopping", "types": ["debit"], "priority": 88 },
+    { "id": "dr_shp_005", "pattern": "\\bDECATHLON\\b|\\bIKEA\\b|HOME CENTRE|PEPPERFRY|URBAN LADDER|NILKAMAL", "category": "Shopping", "types": ["debit"], "priority": 88 },
+    { "id": "dr_shp_006", "pattern": "PAYTM MALL|JIOMART|LIMEROAD", "category": "Shopping", "types": ["debit"], "priority": 85 },
+
+    { "id": "dr_trv_001", "pattern": "\\bUBER\\b|\\bOLA\\b|\\bRAPIDO\\b|MERU CAB|BLUESMART|AUTO RICKSHAW", "category": "Travel & Transport", "types": ["debit"], "priority": 92 },
+    { "id": "dr_trv_002", "pattern": "\\bIRCTC\\b|INDIAN RAILWAY|TRAIN TICKET|MAKEMYTRIP|\\bYATRA\\b|CLEARTRIP|GOIBIBO|\\bIXIGO\\b", "category": "Travel & Transport", "types": ["debit"], "priority": 92 },
+    { "id": "dr_trv_003", "pattern": "\\bREDBUS\\b|EASY BUS|ABHIBUS|\\bOYO\\b|TREEBO|FABHOTELS|HOTEL BOOKING", "category": "Travel & Transport", "types": ["debit"], "priority": 90 },
+    { "id": "dr_trv_004", "pattern": "\\bINDIGO\\b|SPICEJET|AIR INDIA|\\bVISTARA\\b|GOAIR|AKASA AIR|FLIGHT TICKET|AIR TICKET", "category": "Travel & Transport", "types": ["debit"], "priority": 92 },
+    { "id": "dr_trv_005", "pattern": "\\bBPCL\\b|\\bHPCL\\b|\\bIOCL\\b|BHARAT PETROLEUM|INDIAN OIL|HP PETROL|SHELL PETROL|NAYARA ENERGY|PETROL PUMP|FUEL STATION", "category": "Travel & Transport", "types": ["debit"], "priority": 90 },
+    { "id": "dr_trv_006", "pattern": "FASTAG|FASTag|NHAI TOLL|TOLL PAYMENT|TOLL TAX", "category": "Travel & Transport", "types": ["debit"], "priority": 90 },
+    { "id": "dr_trv_007", "pattern": "METRO CARD|METRO RECHARGE|\\bDMRC\\b|\\bBMRC\\b|\\bCMRL\\b|TRANSIT CARD", "category": "Travel & Transport", "types": ["debit"], "priority": 90 },
+
+    { "id": "dr_mob_001", "pattern": "\\bAIRTEL\\b|\\bJIO\\b|\\bVODAFONE\\b|IDEA CELLULAR|TATA DOCOMO", "category": "Mobile/Internet/DTH", "types": ["debit"], "priority": 93 },
+    { "id": "dr_mob_002", "pattern": "TATA SKY|TATAPLAY|DISH TV|DISHTV|SUN DIRECT|D2H RECHARGE|VIDEOCON D2H", "category": "Mobile/Internet/DTH", "types": ["debit"], "priority": 93 },
+    { "id": "dr_mob_003", "pattern": "ACT BROADBAND|HATHWAY|\\bTIKONA\\b|YOU BROADBAND|SITI NETWORKS|EXCITEL|SPECTRANET|NEXTRA", "category": "Mobile/Internet/DTH", "types": ["debit"], "priority": 90 },
+    { "id": "dr_mob_004", "pattern": "MOBILE RECHARGE|DTH RECHARGE|BROADBAND BILL|INTERNET BILL|DATA RECHARGE", "category": "Mobile/Internet/DTH", "types": ["debit"], "priority": 85 },
+
+    { "id": "dr_ent_001", "pattern": "NETFLIX|AMAZON PRIME|\\bHOTSTAR\\b|DISNEY PLUS|\\bSONYLIV\\b|\\bVOOT\\b|\\bZEE5\\b|ALTBALAJI|HUNGAMA", "category": "Entertainment", "types": ["debit"], "priority": 92 },
+    { "id": "dr_ent_002", "pattern": "\\bSPOTIFY\\b|YOUTUBE PREMIUM|APPLE MUSIC|APPLE TV|\\bGAANA\\b|JIO SAAVN|\\bWYNK\\b|\\bRESSO\\b", "category": "Entertainment", "types": ["debit"], "priority": 92 },
+    { "id": "dr_ent_003", "pattern": "BOOKMYSHOW|\\bPVR\\b|\\bINOX\\b|CARNIVAL CINEMAS|CINEPOLIS|MIRAJ CINEMAS|MOVIE TICKET", "category": "Entertainment", "types": ["debit"], "priority": 90 },
+    { "id": "dr_ent_004", "pattern": "STEAM GAMES|PLAYSTATION|\\bXBOX\\b|NINTENDO|PLAY STORE|APP STORE PURCHASE", "category": "Entertainment", "types": ["debit"], "priority": 88 },
+
+    { "id": "dr_med_001", "pattern": "APOLLO PHARMACY|APOLLO HOSPITAL|FORTIS HOSPITAL|MANIPAL HOSPITAL|MEDPLUS", "category": "Medical", "types": ["debit"], "priority": 92 },
+    { "id": "dr_med_002", "pattern": "\\b1MG\\b|PHARMEASY|NETMEDS|TATA 1MG|HEALTHSPRING|WELLNESS FOREVER", "category": "Medical", "types": ["debit"], "priority": 92 },
+    { "id": "dr_med_003", "pattern": "THYROCARE|SRL DIAGNOSTIC|\\bLYBRATE\\b|\\bPRACTO\\b|DOCONSULT|VISIT HEALTH", "category": "Medical", "types": ["debit"], "priority": 90 },
+    { "id": "dr_med_004", "pattern": "MAX HOSPITAL|NARAYANA HEALTH|ASTER CMI|COLUMBIA ASIA|RUBY HALL|HINDUJA HOSPITAL", "category": "Medical", "types": ["debit"], "priority": 92 },
+    { "id": "dr_med_005", "pattern": "HOSPITAL|CLINIC|PATHOLOGY|DIAGNOSTIC|MEDICAL STORE|PHARMACY|MEDICINE", "category": "Medical", "types": ["debit"], "priority": 72 },
+
+    { "id": "dr_edu_001", "pattern": "\\bBYJUS\\b|BYJUS|UNACADEMY|\\bVEDANTU\\b|\\bTOPPR\\b|WHITEHAT JR|SIMPLILEARN", "category": "Education", "types": ["debit"], "priority": 92 },
+    { "id": "dr_edu_002", "pattern": "COURSERA|\\bUDEMY\\b|SKILLSHARE|LINKEDIN LEARNING|GREAT LEARNING|\\bUPGRAD\\b|EMERITUS", "category": "Education", "types": ["debit"], "priority": 90 },
+    { "id": "dr_edu_003", "pattern": "\\bFIITJEE\\b|\\bALLEN\\b|\\bAAKASH\\b|RESONANCE|CAREER LAUNCHER|TIME INSTITUTE", "category": "Education", "types": ["debit"], "priority": 90 },
+    { "id": "dr_edu_004", "pattern": "SCHOOL FEE|COLLEGE FEE|UNIVERSITY FEE|TUITION FEE|COACHING FEE|EXAMINATION FEE", "category": "Education", "types": ["debit"], "priority": 85 },
+
+    { "id": "dr_chr_001", "pattern": "PM CARES|PMCARES|PM RELIEF FUND|CM RELIEF FUND|DISASTER RELIEF", "category": "Charity/Donation", "types": ["debit"], "priority": 95 },
+    { "id": "dr_chr_002", "pattern": "\\bCRY\\b|\\bGOONJ\\b|AKSHAYA PATRA|MISSIONARIES OF CHARITY|HELPAGE|SMILE FOUNDATION", "category": "Charity/Donation", "types": ["debit"], "priority": 92 },
+    { "id": "dr_chr_003", "pattern": "DONATION|CHARITABLE TRUST|NGO PAYMENT|TEMPLE DONATION|CHURCH DONATION", "category": "Charity/Donation", "types": ["debit"], "priority": 80 },
+
+    { "id": "dr_chg_001", "pattern": "CHEQUE RETURN CHARGES|CHQ RETURN CHARGES|ECS RETURN CHARGES|BOUNCE CHARGES|DISHONOUR CHARGES", "category": "Bank Charges", "types": ["debit"], "priority": 97 },
+    { "id": "dr_chg_002", "pattern": "SERVICE CHARGE|ANNUAL FEE|BANK CHARGES|BANK FEE|PROCESSING FEE|SMS CHARGES|SMS ALERT CHARGES", "category": "Bank Charges", "types": ["debit"], "priority": 93 },
+    { "id": "dr_chg_003", "pattern": "ACCOUNT MAINTENANCE|AMC CHARGE|DEMAT CHARGES|LOCKER RENT|FOLIO CHARGES|NEFT CHARGES|RTGS CHARGES", "category": "Bank Charges", "types": ["debit"], "priority": 92 },
+    { "id": "dr_chg_004", "pattern": "CARD REPLACEMENT|PASSBOOK CHARGES|DUPLICATE STATEMENT|CASH HANDLING CHARGES|CHEQUEBOOK ISSUANCE", "category": "Bank Charges", "types": ["debit"], "priority": 90 },
+
+    { "id": "dr_exp_001", "pattern": ".*", "category": "Expenses", "types": ["debit"], "priority": 10 }
+
+  ]
+}

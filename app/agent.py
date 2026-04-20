@@ -1,126 +1,69 @@
 """
-Bank Statement Agent — agentic loop.
+Bank Statement Agent — direct pipeline (zero API cost).
 
-Claude orchestrates the full pipeline using three tools:
-  parse_bank_statement → categorize_transactions → generate_excel_summary
-
-Context (system prompt) is built from docs/ so the agent's behaviour
-is fully driven by the project's requirements and skills documentation.
+Calls parse → categorize → generate in sequence without Claude orchestration.
 """
 
-import json
 import logging
-import os
 import uuid
 from pathlib import Path
 
-import anthropic
-
-from app.context import build_system_prompt
-from app.tools import TOOL_SCHEMAS, ToolRegistry
+from app.tools import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
-MAX_ITERATIONS = 10  # safety cap on the agentic loop
-
 
 class BankStatementAgent:
-    """
-    Stateful agent that processes one bank statement per instance.
-    Each request to the web app creates a fresh agent.
-    """
 
-    def __init__(self, client: anthropic.Anthropic, output_dir: Path):
-        self._client     = client
+    def __init__(self, output_dir: Path, client_slug: str | None = None):
         self._output_dir = output_dir
-        self._system     = build_system_prompt()   # grounded in docs/
-        self._registry   = ToolRegistry(client)    # owns transaction state
-        self._stats: dict = {}
-
-    # ── Public entry point ────────────────────────────────────────────────────
+        self._registry   = ToolRegistry(client_slug=client_slug)
 
     def process(self, file_path: str, file_type: str) -> dict:
-        """
-        Run the full agentic pipeline and return a result dict with:
-          status, filename, stats, summary (Claude's natural-language report)
-        """
         output_path = str(self._output_dir / f"{uuid.uuid4().hex}_summary.xlsx")
 
-        messages = [
-            {
-                "role": "user",
-                "content": (
-                    f"Please process the bank statement at '{file_path}' "
-                    f"(file type: {file_type}). "
-                    f"Save the Excel summary to '{output_path}'."
-                ),
-            }
-        ]
+        # Step 1 — parse
+        logger.info("Parsing %s (%s)", file_path, file_type)
+        parse_result = self._registry.parse_bank_statement(file_path, file_type)
+        if not parse_result.get("success"):
+            return {"status": "error", "detail": parse_result.get("error", "Parsing failed.")}
 
-        for iteration in range(MAX_ITERATIONS):
-            logger.info("Agent iteration %d", iteration + 1)
+        # Step 2 — categorise
+        logger.info("Categorising %d transactions", parse_result["total_transactions"])
+        cat_result = self._registry.categorize_transactions()
+        if not cat_result.get("success"):
+            return {"status": "error", "detail": cat_result.get("error", "Categorisation failed.")}
 
-            response = self._client.messages.create(
-                model=CLAUDE_MODEL,
-                max_tokens=8192,
-                system=self._system,
-                tools=TOOL_SCHEMAS,
-                messages=messages,
-            )
+        # Step 3 — generate Excel
+        logger.info("Generating Excel → %s", output_path)
+        gen_result = self._registry.generate_excel_summary(output_path)
+        if not gen_result.get("success"):
+            return {"status": "error", "detail": gen_result.get("error", "Excel generation failed.")}
 
-            # Append Claude's response to the thread
-            messages.append({"role": "assistant", "content": response.content})
+        stats = {
+            "total_transactions": gen_result["total_transactions"],
+            "credit_count":       gen_result["credit_count"],
+            "debit_count":        gen_result["debit_count"],
+            "credit_total":       gen_result["credit_total"],
+            "debit_total":        gen_result["debit_total"],
+            "net_balance":        gen_result["net_balance"],
+        }
 
-            # ── Agent finished ─────────────────────────────────────────────
-            if response.stop_reason == "end_turn":
-                summary = " ".join(
-                    b.text for b in response.content if hasattr(b, "text")
-                ).strip()
-                return {
-                    "status":   "ok",
-                    "filename": Path(output_path).name,
-                    "stats":    self._stats,
-                    "summary":  summary,
-                }
-
-            # ── Agent called tools ─────────────────────────────────────────
-            if response.stop_reason == "tool_use":
-                tool_results = []
-
-                for block in response.content:
-                    if block.type != "tool_use":
-                        continue
-
-                    logger.info("Tool call: %s  inputs: %s", block.name, block.input)
-                    result = self._registry.execute(block.name, block.input)
-                    logger.info("Tool result: %s", result)
-
-                    # Capture stats when the Excel is generated
-                    if block.name == "generate_excel_summary" and result.get("success"):
-                        self._stats = {
-                            "total_transactions": result["total_transactions"],
-                            "credit_count":       result["credit_count"],
-                            "debit_count":        result["debit_count"],
-                            "credit_total":       result["credit_total"],
-                            "debit_total":        result["debit_total"],
-                            "net_balance":        result["net_balance"],
-                        }
-
-                    tool_results.append({
-                        "type":        "tool_result",
-                        "tool_use_id": block.id,
-                        "content":     json.dumps(result),
-                    })
-
-                messages.append({"role": "user", "content": tool_results})
-                continue
-
-            # Unexpected stop reason
-            logger.warning("Unexpected stop_reason: %s", response.stop_reason)
-            break
+        # Build a simple programmatic summary (no API call)
+        dr = parse_result["date_range"]
+        breakdown = cat_result.get("category_breakdown", {})
+        top = sorted(breakdown.items(), key=lambda x: -x[1]["total"])[:3]
+        top_str = ", ".join(f"{cat} (₹{info['total']:,.0f})" for cat, info in top)
+        summary = (
+            f"Statement covers {dr['from']} to {dr['to']}. "
+            f"{gen_result['credit_count']} credits totalling ₹{gen_result['credit_total']:,.2f}; "
+            f"{gen_result['debit_count']} debits totalling ₹{gen_result['debit_total']:,.2f}. "
+            + (f"Top categories: {top_str}." if top_str else "")
+        )
 
         return {
-            "status": "error",
-            "detail": "Agent did not complete within the allowed iterations.",
+            "status":   "ok",
+            "filename": Path(output_path).name,
+            "stats":    stats,
+            "summary":  summary,
         }

@@ -3,12 +3,14 @@ Transaction normalizer — detects columns and converts raw DataFrames into
 a clean list of transaction dicts.
 """
 
+import logging
 import re
 from datetime import datetime
 from typing import Optional
 
 import pandas as pd
 
+logger = logging.getLogger(__name__)
 
 DATE_FORMATS = [
     "%d/%m/%Y", "%d-%m-%Y", "%d/%m/%y", "%d-%m-%y",
@@ -16,6 +18,9 @@ DATE_FORMATS = [
     "%d %b %y", "%d-%b-%y", "%d/%b/%y",
     "%Y-%m-%d", "%Y/%m/%d",
     "%d.%m.%Y", "%d.%m.%y",
+    "%b %d, %Y", "%B %d, %Y",   # Jan 01, 2024
+    "%d-%b-%y", "%d/%b/%y",     # 01-Jan-24
+    "%m/%d/%Y", "%m-%d-%Y",     # US fallback
 ]
 
 # Lower-case substrings that identify each standard column role
@@ -39,6 +44,9 @@ COLUMN_ALIASES: dict[str, list[str]] = {
         "credit amount", "credit amt", "credit(cr)", "cr amount", "credit", "cr",
         "amount credited",
     ],
+    "amount": [
+        "amount", "transaction amount", "tran amount", "txn amount",
+    ],
     "balance": [
         "closing balance", "available balance", "running balance", "balance",
     ],
@@ -58,7 +66,7 @@ def parse_date(value) -> Optional[datetime]:
         return value
     if isinstance(value, pd.Timestamp):
         return value.to_pydatetime()
-    text = str(value).strip()
+    text = " ".join(str(value).strip().split())  # collapse internal whitespace/newlines
     if not text or text.lower() in ("nan", "none", "nat", "-"):
         return None
     for fmt in DATE_FORMATS:
@@ -74,14 +82,16 @@ def clean_amount(value) -> Optional[float]:
         return None
     if isinstance(value, (int, float)):
         v = float(value)
-        return v if v > 0 else None
+        return abs(v) if v != 0 else None
     text = str(value).strip()
     if not text or text.lower() in ("nan", "none", "-", ""):
         return None
+    # Handle parenthesized negatives: "(500)" → "500"
+    text = re.sub(r"^\((.+)\)$", r"\1", text)
     text = re.sub(r"[₹Rs\s,]", "", text)
     try:
         amt = float(text)
-        return amt if amt > 0 else None
+        return abs(amt) if amt != 0 else None
     except ValueError:
         return None
 
@@ -91,8 +101,8 @@ def detect_columns(df: pd.DataFrame) -> dict:
     mapping: dict[str, str] = {}
     for std_name, aliases in COLUMN_ALIASES.items():
         for col in df.columns:
-            h = str(col).lower().strip()
-            if any(alias in h for alias in aliases):
+            h = re.sub(r"[.\s]+$", "", str(col).lower().strip())
+            if any(re.search(r"\b" + re.escape(alias) + r"\b", h) for alias in aliases):
                 if std_name not in mapping:
                     mapping[std_name] = col
                 break
@@ -117,12 +127,18 @@ def find_header_row(df: pd.DataFrame) -> int:
 def normalize_transactions(df: pd.DataFrame) -> list[dict]:
     """Convert a raw DataFrame into a clean list of transaction dicts."""
     col_map = detect_columns(df)
+    logger.debug("detect_columns result: %s", col_map)
+    logger.debug("First 3 rows:\n%s", df.head(3).to_string())
 
     if "date" not in col_map:
         raise ValueError(
             f"Could not detect a date column. Found columns: {list(df.columns)}"
         )
-    if "debit" not in col_map and "credit" not in col_map:
+
+    single_amount_mode = (
+        "debit" not in col_map and "credit" not in col_map and "amount" in col_map
+    )
+    if not single_amount_mode and "debit" not in col_map and "credit" not in col_map:
         raise ValueError(
             f"Could not detect debit/credit columns. Found columns: {list(df.columns)}"
         )
@@ -138,26 +154,41 @@ def normalize_transactions(df: pd.DataFrame) -> list[dict]:
         if desc.lower() in ("nan", "none", ""):
             desc = ""
 
-        debit = clean_amount(row.get(col_map["debit"])) if "debit" in col_map else None
-        credit = clean_amount(row.get(col_map["credit"])) if "credit" in col_map else None
-
         cheque = None
         if "cheque" in col_map:
             raw = str(row.get(col_map["cheque"], "")).strip()
             if raw and raw.lower() not in ("nan", "none", "", "-"):
                 cheque = raw
 
-        if debit:
-            transactions.append({
-                "date": dt, "description": desc,
-                "amount": debit, "type": "debit",
-                "cheque": cheque, "category": None,
-            })
-        if credit:
-            transactions.append({
-                "date": dt, "description": desc,
-                "amount": credit, "type": "credit",
-                "cheque": cheque, "category": None,
-            })
+        if single_amount_mode:
+            raw_val = row.get(col_map["amount"])
+            try:
+                raw_float = float(str(raw_val).replace(",", "").strip())
+            except (ValueError, TypeError):
+                raw_float = 0.0
+            amt = clean_amount(raw_val)
+            if amt:
+                txn_type = "credit" if raw_float >= 0 else "debit"
+                transactions.append({
+                    "date": dt, "description": desc,
+                    "amount": amt, "type": txn_type,
+                    "cheque": cheque, "category": None, "comment": None,
+                })
+        else:
+            debit = clean_amount(row.get(col_map["debit"])) if "debit" in col_map else None
+            credit = clean_amount(row.get(col_map["credit"])) if "credit" in col_map else None
+
+            if debit:
+                transactions.append({
+                    "date": dt, "description": desc,
+                    "amount": debit, "type": "debit",
+                    "cheque": cheque, "category": None, "comment": None,
+                })
+            if credit:
+                transactions.append({
+                    "date": dt, "description": desc,
+                    "amount": credit, "type": "credit",
+                    "cheque": cheque, "category": None, "comment": None,
+                })
 
     return transactions
